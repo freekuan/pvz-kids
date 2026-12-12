@@ -60,10 +60,10 @@ export class TitleScene extends Phaser.Scene {
     );
     title.setOrigin(0.5);
 
-    const dedicationEn = this.add.text(CENTER_X, DEDICATION_EN_Y, 'A Game for Zhiyuan', dedicationEnStyle);
+    const dedicationEn = this.add.text(CENTER_X, DEDICATION_EN_Y, 'A Game for Class 301', dedicationEnStyle);
     dedicationEn.setOrigin(0.5);
 
-    const dedicationZh = this.add.text(CENTER_X, DEDICATION_ZH_Y, '给芷鸢的游戏', dedicationZhStyle);
+    const dedicationZh = this.add.text(CENTER_X, DEDICATION_ZH_Y, '301班专属版', dedicationZhStyle);
     dedicationZh.setOrigin(0.5);
 
     const btn = this.add.rectangle(
