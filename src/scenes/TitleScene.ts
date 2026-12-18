@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { ASSET_MANIFEST, loadGameplayAssets } from '../config/assets';
+import { GAME_WIDTH, GAME_HEIGHT, setupHiDPICamera } from '../config/constants';
 
 /** Center lawn band between foreground characters — UI overlay anchor. */
 const CENTER_X = 640;
@@ -44,7 +45,9 @@ export class TitleScene extends Phaser.Scene {
   }
 
   create(): void {
-    const { width, height } = this.cameras.main;
+    setupHiDPICamera(this);
+    const width = GAME_WIDTH;
+    const height = GAME_HEIGHT;
 
     if (this.textures.exists(ASSET_MANIFEST.titleScreen.key)) {
       this.add.image(width / 2, height / 2, ASSET_MANIFEST.titleScreen.key).setOrigin(0.5);

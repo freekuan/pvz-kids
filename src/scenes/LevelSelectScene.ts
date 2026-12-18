@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { LEVELS } from '../config/levels';
+import { GAME_WIDTH, GAME_HEIGHT, setupHiDPICamera } from '../config/constants';
 
 export class LevelSelectScene extends Phaser.Scene {
   constructor() {
@@ -7,7 +8,9 @@ export class LevelSelectScene extends Phaser.Scene {
   }
 
   create(): void {
-    const { width, height } = this.cameras.main;
+    setupHiDPICamera(this);
+    const width = GAME_WIDTH;
+    const height = GAME_HEIGHT;
 
     // Background
     this.add.rectangle(width / 2, height / 2, width, height, 0x87CEEB);

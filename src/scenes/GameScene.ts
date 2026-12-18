@@ -6,6 +6,9 @@ import { Sun } from '../entities/Sun';
 import { LawnMower } from '../entities/LawnMower';
 import { LEVELS, type LevelConfig, type Wave } from '../config/levels';
 import {
+  GAME_WIDTH,
+  GAME_HEIGHT,
+  setupHiDPICamera,
   GRID_COLS,
   GRID_ROWS,
   GRID_START_X,
@@ -53,7 +56,6 @@ import {
   HUD_BAR_PAD_X,
   HUD_ELEMENT_GAP,
   HUD_PACKET_WIDTH_RATIO,
-  HUD_PACKET_HIT_PAD_X,
   HUD_PACKET_HIT_PAD_Y,
   HUD_SHOVEL_HIT_PAD_X,
   HUD_SHOVEL_HIT_PAD_Y,
@@ -103,7 +105,7 @@ export class GameScene extends Phaser.Scene {
   private ghostPreview?: Phaser.GameObjects.Image;
   private waveText?: Phaser.GameObjects.Text;
   private waveProgressFill?: Phaser.GameObjects.Rectangle;
-  private waveProgressWidth: number = 110;
+  private waveProgressWidth: number = 96;
   private gameSpeed: number = 1;
   private scaledTime: number = 0;
   private speedBtnBg?: Phaser.GameObjects.Rectangle;
@@ -187,7 +189,9 @@ export class GameScene extends Phaser.Scene {
   }
 
   create(): void {
-    const { width, height } = this.cameras.main;
+    setupHiDPICamera(this);
+    const width = GAME_WIDTH;
+    const height = GAME_HEIGHT;
 
     this.input.setTopOnly(true);
     this.input.mouse?.disableContextMenu();
@@ -297,7 +301,8 @@ export class GameScene extends Phaser.Scene {
   }
 
   private showZombiesComingBanner(onComplete: () => void): void {
-    const { width, height } = this.cameras.main;
+    const width = GAME_WIDTH;
+    const height = GAME_HEIGHT;
 
     const banner = this.add.text(width / 2, height / 2, '僵尸来了', {
       fontFamily: 'Arial, "PingFang SC", "Microsoft YaHei", sans-serif',
@@ -404,21 +409,16 @@ export class GameScene extends Phaser.Scene {
     shovelW: number;
     shovelH: number;
   } {
-    const MAX_VISIBLE_PACKETS = 5;
+    const MAX_VISIBLE_PACKETS = 9;
     const plantCount = this.currentLevel.availablePlants.length;
     const needsScroll = plantCount > MAX_VISIBLE_PACKETS;
     const visibleSlots = Math.min(plantCount, MAX_VISIBLE_PACKETS);
 
     const barH = HUD_BAR_SRC_HEIGHT * HUD_BAR_SCALE;
-    const barLeft = needsScroll
-      ? 200
-      : plantCount === 5
-        ? 250
-        : HUD_BAR_LEFT_X;
     const lawnTopY = GRID_START_Y - TILE_HEIGHT / 2;
     const packetBottomInset = 3 + (barH * HUD_PACKET_BAR_RATIO) / 2;
     let barCenterY = lawnTopY - HUD_CLEARANCE_ABOVE_LAWN - packetBottomInset;
-    const sunCounterH = barH * 0.96;
+    const sunCounterH = barH * 0.9;
     const minCenterY = HUD_TOP_MARGIN + sunCounterH / 2 + 1;
     if (barCenterY < minCenterY) {
       barCenterY = minCenterY;
@@ -450,6 +450,10 @@ export class GameScene extends Phaser.Scene {
       : viewportWidth;
     const barW =
       pad + sunCounterW + gap + traySpan + gap + shovelW + pad;
+    const maxBarRight = GAME_WIDTH - 306;
+    const preferredLeft =
+      plantCount <= 4 ? HUD_BAR_LEFT_X : plantCount <= 6 ? 180 : 18;
+    const barLeft = Math.max(16, Math.min(preferredLeft, maxBarRight - barW));
     const barRight = barLeft + barW;
 
     let cursorX = barLeft + pad;
@@ -512,7 +516,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   private createUI(): void {
-    const { width } = this.cameras.main;
+    const width = GAME_WIDTH;
     const layout = this.getHudLayout();
 
     if (this.textures.exists(ASSET_MANIFEST.seedBar.key)) {
@@ -544,7 +548,7 @@ export class GameScene extends Phaser.Scene {
     this.sunText.setDepth(13);
 
     // Level & wave progress indicator on the right of the HUD bar
-    const rightAnchorX = Math.min(layout.barRight + 14, width - 325);
+    const rightAnchorX = Math.min(layout.barRight + 14, width - 294);
     this.add
       .text(rightAnchorX, layout.barCenterY - 14, this.currentLevel.name, {
         fontSize: '20px',
@@ -582,14 +586,14 @@ export class GameScene extends Phaser.Scene {
 
     // Speed toggle button (1x / 1.25x / 1.5x / 2x)
     this.speedBtnBg = this.add
-      .rectangle(width - 156, layout.barCenterY, 92, 38, 0x4fc3f7, 1)
+      .rectangle(width - 142, layout.barCenterY, 84, 38, 0x4fc3f7, 1)
       .setStrokeStyle(2, 0x0277bd, 1)
       .setDepth(15)
       .setInteractive({ useHandCursor: true });
 
     this.speedBtnText = this.add
-      .text(width - 156, layout.barCenterY, '⚡ 1x', {
-        fontSize: '18px',
+      .text(width - 142, layout.barCenterY, '⚡ 1x', {
+        fontSize: '17px',
         color: '#0d2b45',
         fontStyle: 'bold',
         resolution: 2,
@@ -601,14 +605,14 @@ export class GameScene extends Phaser.Scene {
 
     // Compact Menu button in top-right corner
     const menuBtn = this.add
-      .rectangle(width - 56, layout.barCenterY, 86, 38, 0xffd700, 1)
+      .rectangle(width - 50, layout.barCenterY, 78, 38, 0xffd700, 1)
       .setStrokeStyle(2, 0xb87300, 1)
       .setDepth(15)
       .setInteractive({ useHandCursor: true });
 
     this.add
-      .text(width - 56, layout.barCenterY, 'Menu', {
-        fontSize: '18px',
+      .text(width - 50, layout.barCenterY, 'Menu', {
+        fontSize: '17px',
         color: '#3d2914',
         fontStyle: 'bold',
         resolution: 2,
@@ -706,7 +710,7 @@ export class GameScene extends Phaser.Scene {
       highlight.setFillStyle(0x000000, 0);
       card.add(highlight);
 
-      const hitW = layout.packetW + (layout.needsScroll ? 6 : HUD_PACKET_HIT_PAD_X * 2);
+      const hitW = layout.packetW + Math.min(HUD_ELEMENT_GAP, 6);
       const hitH = layout.packetH + HUD_PACKET_HIT_PAD_Y * 2;
       const hit = this.add.zone(0, 0, hitW, hitH);
       hit.setInteractive({ useHandCursor: true });
@@ -722,7 +726,7 @@ export class GameScene extends Phaser.Scene {
         }
         if (layout.needsScroll) {
           this.isDraggingPackets = true;
-          this.dragStartX = pointer.x;
+          this.dragStartX = this.pointerToWorld(pointer).x;
           this.dragStartScrollX = this.packetScrollX;
           this.dragMoved = false;
         }
@@ -958,7 +962,8 @@ export class GameScene extends Phaser.Scene {
   }
 
   private triggerSnowflakeBlizzard(): void {
-    const { width, height } = this.cameras.main;
+    const width = GAME_WIDTH;
+    const height = GAME_HEIGHT;
 
     // Subtle icy screen tint during blizzard
     const frostOverlay = this.add.rectangle(width / 2, height / 2, width, height, 0x80d8ff, 0);
@@ -1372,7 +1377,7 @@ export class GameScene extends Phaser.Scene {
 
   private handlePacketDragMove(pointer: Phaser.Input.Pointer): void {
     if (!this.isDraggingPackets || !pointer.isDown || this.maxPacketScrollX <= 0) return;
-    const dx = pointer.x - this.dragStartX;
+    const dx = this.pointerToWorld(pointer).x - this.dragStartX;
     if (Math.abs(dx) > 6) {
       this.dragMoved = true;
     }
@@ -1489,7 +1494,8 @@ export class GameScene extends Phaser.Scene {
   }
 
   private showFinalWaveWarning(): void {
-    const { width, height } = this.cameras.main;
+    const width = GAME_WIDTH;
+    const height = GAME_HEIGHT;
     
     const warning = this.add.text(width / 2, height / 2, '最后一波', {
       fontFamily: 'Arial, "PingFang SC", "Microsoft YaHei", sans-serif',
@@ -1762,7 +1768,8 @@ export class GameScene extends Phaser.Scene {
   }
 
   private showWinPopup(): void {
-    const { width, height } = this.cameras.main;
+    const width = GAME_WIDTH;
+    const height = GAME_HEIGHT;
 
     const overlay = this.add.rectangle(width / 2, height / 2, width, height, 0x000000, 0.7);
     overlay.setDepth(900);
@@ -1831,7 +1838,8 @@ export class GameScene extends Phaser.Scene {
   }
 
   private showLosePopup(): void {
-    const { width, height } = this.cameras.main;
+    const width = GAME_WIDTH;
+    const height = GAME_HEIGHT;
 
     const overlay = this.add.rectangle(width / 2, height / 2, width, height, 0x000000, 0.7);
     overlay.setDepth(900);

@@ -1,3 +1,20 @@
+import type Phaser from 'phaser';
+
+// Logical game resolution (world coordinates) & HiDPI Retina scale factor
+export const GAME_WIDTH = 1280;
+export const GAME_HEIGHT = 720;
+export const RENDER_DPR = Math.min(
+  typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1,
+  2
+);
+
+/** Configures a scene's main camera so 1280×720 world coordinates render at crisp Retina DPR. */
+export function setupHiDPICamera(scene: Phaser.Scene): void {
+  const cam = scene.cameras.main;
+  cam.setZoom(RENDER_DPR);
+  cam.centerOn(GAME_WIDTH / 2, GAME_HEIGHT / 2);
+}
+
 // Grid configuration
 export const GRID_COLS = 9;
 export const GRID_ROWS = 5;
@@ -9,7 +26,7 @@ export const TILE_HEIGHT = 100;
 /** Bottom-anchored sprite offset shared by plants, zombies, and mowers. */
 export const ROW_SPRITE_FOOT_OFFSET = 12;
 /** Target display height for planted sprites inside one ~100×100 lawn tile. */
-export const PLANT_TILE_FIT = 86;
+export const PLANT_TILE_FIT = 78;
 
 /** Official HUD slices — layout matched to preview-hud reference (source pixels at 1224×202 bar). */
 export const HUD_BAR_SCALE = 0.4;
@@ -20,8 +37,8 @@ export const HUD_BAR_LEFT_X = GRID_START_X - 80 + 74;
 export const HUD_CLEARANCE_ABOVE_LAWN = 34;
 export const HUD_TOP_MARGIN = 4;
 /** Packet display height as a multiple of the scaled bar height (preview proportions). */
-export const HUD_PACKET_BAR_RATIO = 1.1;
-export const HUD_SHOVEL_BAR_RATIO = 1.05;
+export const HUD_PACKET_BAR_RATIO = 1.08;
+export const HUD_SHOVEL_BAR_RATIO = 1.02;
 export const HUD_SUN_COUNTER_SRC_WIDTH = 311;
 export const HUD_SUN_COUNTER_SRC_HEIGHT = 186;
 export const HUD_PACKET_SRC_WIDTH = 240;
@@ -30,9 +47,9 @@ export const HUD_SHOVEL_SRC_WIDTH = 176;
 export const HUD_SHOVEL_SRC_HEIGHT = 256;
 /** Padding inside the wooden bar and gaps between HUD elements (screen px). */
 export const HUD_BAR_PAD_X = 10;
-export const HUD_ELEMENT_GAP = 8;
-/** Slightly wider packets vs strict art aspect for long English names. */
-export const HUD_PACKET_WIDTH_RATIO = 1.05;
+export const HUD_ELEMENT_GAP = 6;
+/** Preserve authentic card aspect ratio so up to 9 cards fit cleanly without scrolling. */
+export const HUD_PACKET_WIDTH_RATIO = 1.0;
 /** Extra hit slop on seed packets and shovel for tablet taps (pixels per side). */
 export const HUD_PACKET_HIT_PAD_X = 18;
 export const HUD_PACKET_HIT_PAD_Y = 22;

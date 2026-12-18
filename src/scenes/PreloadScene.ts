@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { loadTitleAssets } from '../config/assets';
+import { GAME_WIDTH, GAME_HEIGHT, setupHiDPICamera } from '../config/constants';
 
 export class PreloadScene extends Phaser.Scene {
   constructor() {
@@ -8,8 +9,10 @@ export class PreloadScene extends Phaser.Scene {
 
   preload(): void {
     document.getElementById('initial-loader')?.remove();
+    setupHiDPICamera(this);
 
-    const { width, height } = this.cameras.main;
+    const width = GAME_WIDTH;
+    const height = GAME_HEIGHT;
     this.add.rectangle(width / 2, height / 2, width, height, 0x87ceeb);
 
     const barW = 360;
